@@ -3,7 +3,7 @@ import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 import { MemoStatus, Priority, Role } from '../common/domain';
 
 @Schema({ timestamps: true, collection: 'users' })
-export class User { @Prop({ required:true }) fullName!:string; @Prop({ required:true, unique:true, lowercase:true, trim:true }) username!:string; @Prop({ unique:true, sparse:true, lowercase:true }) email?:string; @Prop({ required:true, select:false }) passwordHash!:string; @Prop({ enum:Object.values(Role), required:true, index:true }) role!:Role; @Prop({ type:Types.ObjectId, ref:'Unit', index:true }) unitId?:Types.ObjectId; @Prop({ default:true, index:true }) isActive!:boolean; @Prop({ select:false }) refreshTokenHash?:string; @Prop() lastLoginAt?:Date; }
+export class User { @Prop({ required:true }) fullName!:string; @Prop({ required:true, unique:true, lowercase:true, trim:true }) username!:string; @Prop({ unique:true, sparse:true, lowercase:true }) email?:string; @Prop({ required:true, select:false }) passwordHash!:string; @Prop({ enum:Object.values(Role), required:true, index:true }) role!:Role; @Prop({ type:Types.ObjectId, ref:'Unit', index:true }) unitId?:Types.ObjectId; @Prop({ select:false }) signatureData?:string; @Prop({ default:true, index:true }) isActive!:boolean; @Prop({ select:false }) refreshTokenHash?:string; @Prop() lastLoginAt?:Date; }
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
 

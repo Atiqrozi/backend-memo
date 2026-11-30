@@ -13,6 +13,7 @@ export class PdfService {
 
   signedUrl(path: string) { return this.client().url({ path, signed: true, expireSeconds: 300 }); }
   private escape(value: unknown) { return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  private signatureImage(value: unknown) { return typeof value === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value) ? `<img class="signature-image" src="${value}" alt="Tanda tangan"/>` : ''; }
 
   async render(memo: any): Promise<Buffer> {
     let browser: any;
@@ -23,7 +24,7 @@ export class PdfService {
       const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }).format(memoDate);
       const signatureDate = `Surabaya, ${date}`;
       const signatures = [...(memo.signatories ?? [])].sort((a: any, b: any) => a.order - b.order).map((person: any) =>
-        `<div class="sign"><div>${this.escape(signatureDate)}</div><div class="signature-space"></div><strong>${this.escape(person.name)}</strong><div>${this.escape(person.position)}</div>${person.organization ? `<div>${this.escape(person.organization)}</div>` : ''}</div>`,
+        `<div class="sign"><div>${this.escape(signatureDate)}</div><div class="signature-space">${this.signatureImage(person.signatureData)}</div><strong>${this.escape(person.name)}</strong><div>${this.escape(person.position)}</div>${person.organization ? `<div>${this.escape(person.organization)}</div>` : ''}</div>`,
       ).join('');
       const html = `<!doctype html><html lang="id"><meta charset="utf-8"><style>
         @page{size:A4;margin:20mm 22mm 22mm}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#111}
@@ -31,7 +32,7 @@ export class PdfService {
         .number{text-align:center;font-size:12pt;margin-top:4px}.meta{display:grid;grid-template-columns:75px 12px 1fr;margin-bottom:16px}.meta div{padding:2px 0}.rule{border-top:1px solid #222;margin:12px 0 18px}
         p{margin:0 0 10px;text-align:justify}table{border-collapse:collapse;width:100%;margin:10px 0;break-inside:auto}tr{break-inside:avoid}th,td{border:1px solid #555;padding:5px 7px}thead{display:table-header-group}
         ul{list-style-type:disc;padding-left:28px}ol{list-style-type:decimal;padding-left:28px}li{display:list-item;margin:4px 0}blockquote{margin-left:22px}
-        .signs{display:flex;justify-content:flex-end;margin-top:42px;break-inside:avoid}.sign{text-align:center;min-width:220px}.signature-space{height:68px}.sign strong{text-decoration:underline}
+        .signs{display:flex;justify-content:flex-end;margin-top:42px;break-inside:avoid}.sign{text-align:center;min-width:220px}.signature-space{display:flex;height:68px;align-items:center;justify-content:center}.signature-image{max-width:190px;max-height:64px;object-fit:contain}.sign strong{text-decoration:underline}
         footer{position:fixed;bottom:-12mm;text-align:center;width:100%;font-size:9pt}
       </style><header>MEMO INTERNAL<div class="number">${this.escape(memo.memoNumber)}</div></header>
       <section class="meta"><div>Kepada</div><div>:</div><div>${this.escape(memo.to?.displayText)}</div><div>Dari</div><div>:</div><div>${this.escape(memo.fromUnitNameSnapshot)}</div><div>Perihal</div><div>:</div><div>${this.escape(memo.subject)}</div><div>Tanggal</div><div>:</div><div>${this.escape(date)}</div>${memo.ccUnitNameSnapshot ? `<div>Tembusan</div><div>:</div><div>${this.escape(memo.ccUnitNameSnapshot)}</div>` : ''}</section>
