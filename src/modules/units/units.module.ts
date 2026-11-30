@@ -1,0 +1,2 @@
+import { Module } from '@nestjs/common';import { MongooseModule } from '@nestjs/mongoose';import { Unit,UnitSchema,User,UserSchema } from '../../database/schemas';import { UnitsController } from './units.controller';import { UnitsService } from './units.service';import { AuthModule } from '../auth/auth.module';
+@Module({imports:[MongooseModule.forFeature([{name:Unit.name,schema:UnitSchema},{name:User.name,schema:UserSchema}]),AuthModule],controllers:[UnitsController],providers:[UnitsService],exports:[UnitsService]})export class UnitsModule{}

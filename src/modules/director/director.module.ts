@@ -1,0 +1,1 @@
+import{Module}from'@nestjs/common';import{MemosModule}from'../memos/memos.module';import{DispositionsModule}from'../dispositions/dispositions.module';@Module({imports:[MemosModule,DispositionsModule]})export class DirectorModule{}

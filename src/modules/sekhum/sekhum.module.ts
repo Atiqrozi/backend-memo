@@ -1,0 +1,1 @@
+import{Module}from'@nestjs/common';import{MemosModule}from'../memos/memos.module';import{AuthModule}from'../auth/auth.module';import{SekhumController}from'./sekhum.controller';@Module({imports:[MemosModule,AuthModule],controllers:[SekhumController]})export class SekhumModule{}
