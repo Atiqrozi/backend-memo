@@ -12,11 +12,12 @@ import { DirectorModule } from './modules/director/director.module';
 import { DispositionsModule } from './modules/dispositions/dispositions.module';
 import { FilesModule } from './modules/files/files.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { OutgoingLettersModule } from './modules/outgoing-letters/outgoing-letters.module';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env', validate: validateEnvironment }),
     MongooseModule.forRootAsync({ imports:[ConfigModule], inject:[ConfigService], useFactory:(config:ConfigService)=>({ uri:config.getOrThrow<string>('MONGODB_URI') }) }), ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
     AuthModule, UsersModule, UnitsModule, MemosModule, SekhumModule, DirectorModule,
-    DispositionsModule, FilesModule, AuditModule],
+    DispositionsModule, FilesModule, AuditModule, OutgoingLettersModule],
 })
 export class AppModule {}

@@ -16,7 +16,7 @@ export class Memo {
   @Prop({ unique:true, sparse:true, index:true }) memoNumber?:string;
   @Prop({ type:SchemaTypes.Mixed, default:{} }) numbering!:Record<string,unknown>;
   @Prop({ type:SchemaTypes.Mixed, required:true }) to!:Record<string,unknown>;
-  @Prop({ type:Types.ObjectId, ref:'Unit', required:true, index:true }) fromUnitId!:Types.ObjectId;
+  @Prop({ type:Types.ObjectId, ref:'Unit', index:true }) fromUnitId?:Types.ObjectId;
   @Prop({ required:true }) fromUnitNameSnapshot!:string;
   @Prop({ type:Types.ObjectId, ref:'Unit' }) ccUnitId?:Types.ObjectId;
   @Prop() ccUnitNameSnapshot?:string;
@@ -70,3 +70,19 @@ export const NotificationSchema = SchemaFactory.createForClass(Notification);
 @Schema({ collection:'number_counters', timestamps:true })
 export class NumberCounter { @Prop({ required:true, unique:true }) key!:string; @Prop({ required:true, default:0 }) value!:number; }
 export const NumberCounterSchema = SchemaFactory.createForClass(NumberCounter);
+
+@Schema({ timestamps:true, collection:'outgoing_letters' })
+export class OutgoingLetter {
+  @Prop({ required:true, unique:true, index:true }) letterNumber!:string;
+  @Prop({ required:true, trim:true }) recipient!:string;
+  @Prop({ required:true, trim:true }) subject!:string;
+  @Prop({ type:[{ type:Types.ObjectId, ref:'Unit' }], default:[] }) ccUnitIds!:Types.ObjectId[];
+  @Prop({ type:[String], default:[] }) ccUnitNames!:string[];
+  @Prop({ required:true }) body!:string;
+  @Prop({ required:true }) letterDate!:Date;
+  @Prop({ type:Types.ObjectId, ref:'User', required:true, index:true }) creatorId!:Types.ObjectId;
+  @Prop({ required:true }) creatorNameSnapshot!:string;
+  @Prop({ select:false }) signatureSnapshot?:string;
+}
+export const OutgoingLetterSchema = SchemaFactory.createForClass(OutgoingLetter);
+OutgoingLetterSchema.index({ creatorId:1, createdAt:-1 });

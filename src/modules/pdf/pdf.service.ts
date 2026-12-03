@@ -45,6 +45,35 @@ export class PdfService {
     } finally { await browser?.close(); }
   }
 
+  async renderLetter(letter: any): Promise<Buffer> {
+    let browser: any;
+    try {
+      browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+      const page = await browser.newPage();
+      const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }).format(new Date(letter.letterDate));
+      const paragraphs = String(letter.body ?? '').split(/\r?\n\s*\r?\n/).map((p: string) => `<p>${this.escape(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
+      const cc = (letter.ccUnitNames ?? []).length ? `<section class="cc"><strong>Tembusan:</strong><ol>${letter.ccUnitNames.map((name: string) => `<li>${this.escape(name)}</li>`).join('')}</ol></section>` : '';
+      const signature = this.signatureImage(letter.signatureSnapshot);
+      const html = `<!doctype html><html lang="id"><meta charset="utf-8"><style>
+        @page{size:A4;margin:22mm 25mm 24mm}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#111}
+        header{text-align:center;font-weight:bold;font-size:15pt;padding-bottom:10px;border-bottom:3px double #111;margin-bottom:14px}header small{display:block;font-size:10pt;font-weight:normal;margin-top:4px}
+        .date{text-align:right;margin:18px 0}.recipient{margin:14px 0 20px}.subject{display:grid;grid-template-columns:75px 12px 1fr;margin:14px 0 22px}.subject div{padding:1px 0}
+        p{margin:0 0 12px;text-align:justify;text-indent:35px}ol{margin:2px 0;padding-left:22px}li{margin:2px 0}.closing{width:48%;margin:30px 0 0 auto;text-align:center;break-inside:avoid}.sign-space{height:76px;display:flex;align-items:center;justify-content:center}.signature-image{max-width:190px;max-height:70px;object-fit:contain}.closing strong{text-decoration:underline}
+        .cc{margin-top:28px;font-size:10pt;break-inside:avoid}
+      </style><header>RS KORPRI PURA RAHARJA<small>Surabaya</small></header>
+      <div class="date">Surabaya, ${this.escape(date)}</div><div>Nomor&nbsp;&nbsp;: ${this.escape(letter.letterNumber)}</div><div>Lampiran&nbsp;: -</div>
+      <section class="subject"><div>Perihal</div><div>:</div><div><strong>${this.escape(letter.subject)}</strong></div></section>
+      <div class="recipient">Yth.<br><strong>${this.escape(letter.recipient)}</strong><br>di tempat</div>
+      <main>${paragraphs}</main>
+      <section class="closing"><div>Hormat kami,</div><div>Sekretariat dan Hukum</div><div class="sign-space">${signature}</div><strong>${this.escape(letter.creatorNameSnapshot)}</strong><div>Sekretariat dan Hukum</div></section>${cc}
+      </html>`;
+      await page.setContent(html, { waitUntil: 'networkidle0', timeout: 20000 });
+      const pdf = await page.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: false, timeout: 30000 });
+      if (!pdf.length) throw new Error('PDF kosong');
+      return Buffer.from(pdf);
+    } finally { await browser?.close(); }
+  }
+
   async generate(memo: any, userId: string) {
     const buffer = await this.render(memo);
     const sequence = String(memo.numbering?.sequence ?? 'memo');

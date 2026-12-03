@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Param, Query, UseGuards } from '@nestjs/common';
+﻿import { Body, Controller, Get, Post, Patch, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags, PartialType } from '@nestjs/swagger';
 import { IsBoolean, IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
 import { AuthService } from '../auth/auth.service';
@@ -11,7 +11,7 @@ class CreateUserDto {
   @ApiPropertyOptional({ example: 'budi@rspr.id' }) @IsOptional() @IsEmail() email?: string;
   @ApiProperty({ minLength: 8, format: 'password', description: 'Password awal diberikan oleh admin kepada pengguna' }) @IsString() @MinLength(8) password!: string;
   @ApiProperty({ enum: Role, example: Role.HEAD_OF_UNIT }) @IsEnum(Role) role!: Role;
-  @ApiPropertyOptional({ description: 'ObjectId Bagian; wajib untuk Kepala Bagian dan SPI' }) @IsOptional() @IsString() unitId?: string;
+  @ApiPropertyOptional({ description: 'ObjectId Bagian; wajib untuk Kepala Bagian; SPI independen dari Bagian' }) @IsOptional() @IsString() unitId?: string;
 }
 class UpdateUserDto extends PartialType(CreateUserDto) {}
 class UserStatusDto { @ApiProperty({ example: true }) @IsBoolean() isActive!: boolean; }
